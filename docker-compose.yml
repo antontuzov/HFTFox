@@ -1,0 +1,82 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: hftfox-postgres
+    environment:
+      POSTGRES_USER: hftfox
+      POSTGRES_PASSWORD: hftfox
+      POSTGRES_DB: hftfox
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/internal/db/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hftfox"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hftfox-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: hftfox-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hftfox-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: hftfox-backend
+    environment:
+      DATABASE_URL: postgresql://hftfox:hftfox@postgres:5432/hftfox?sslmode=disable
+      REDIS_URL: redis://redis:6379
+      PORT: 8080
+      GIN_MODE: release
+      LOG_LEVEL: info
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - hftfox-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: hftfox-frontend
+    environment:
+      VITE_BACKEND_URL: http://localhost:8080
+      VITE_WS_URL: ws://localhost:8080/ws
+      VITE_WALLET_CONNECT_PROJECT_ID: ${VITE_WALLET_CONNECT_PROJECT_ID:-demo}
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - hftfox-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  hftfox-network:
+    driver: bridge

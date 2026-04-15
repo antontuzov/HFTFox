@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go *)",
+      "Bash(rm *)",
+      "Bash(npm install)",
+      "Bash(npx *)"
+    ]
+  },
+  "$version": 3
+}
