@@ -32,7 +32,7 @@ func NewPolymarketService(cacheClient *cache.Cache, logger *slog.Logger) *Polyma
 
 // PolymarketEvent represents a prediction market event.
 type PolymarketEvent struct {
-	ID          int64              `json:"id"`
+	ID          string             `json:"id"`
 	Title       string             `json:"title"`
 	Description string             `json:"description"`
 	StartDate   string             `json:"start_date"`
@@ -44,10 +44,10 @@ type PolymarketEvent struct {
 
 // PolymarketMarket represents a single market within an event.
 type PolymarketMarket struct {
-	ID            int64   `json:"id"`
+	ID            string  `json:"id"`
 	Question      string  `json:"question"`
 	OutcomePrices string  `json:"outcome_prices"`
-	Volume        float64 `json:"volume"`
+	Volume        string  `json:"volume"`
 	Active        bool    `json:"active"`
 	EndDate       string  `json:"end_date"`
 	ClobTokenID   string  `json:"clob_token_id"`
@@ -92,8 +92,8 @@ func (s *PolymarketService) GetEvents(ctx context.Context, limit int) ([]Polymar
 }
 
 // GetMarkets fetches markets within an event.
-func (s *PolymarketService) GetMarkets(ctx context.Context, eventID int64) ([]PolymarketMarket, error) {
-	cacheKey := fmt.Sprintf("polymarket:markets:%d", eventID)
+func (s *PolymarketService) GetMarkets(ctx context.Context, eventID string) ([]PolymarketMarket, error) {
+	cacheKey := fmt.Sprintf("polymarket:markets:%s", eventID)
 	if cached, err := s.cache.Get(ctx, cacheKey); err == nil {
 		var result []PolymarketMarket
 		if err := json.Unmarshal([]byte(cached), &result); err == nil {
@@ -101,7 +101,7 @@ func (s *PolymarketService) GetMarkets(ctx context.Context, eventID int64) ([]Po
 		}
 	}
 
-	url := fmt.Sprintf("%s/markets?event_id=%d&active=true", s.baseURL, eventID)
+	url := fmt.Sprintf("%s/markets?event_id=%s&active=true", s.baseURL, eventID)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {

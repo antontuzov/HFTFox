@@ -93,10 +93,10 @@ func (h *Handler) GetTickers(c *gin.Context) {
 		if p, ok := prices[coin]; ok {
 			tickers = append(tickers, Ticker{
 				Symbol:    symbols[i],
-				Price:     p.USD.Price,
-				Volume24h: p.USD.Volume24h,
-				MarketCap: p.USD.MarketCap,
-				Change24h: p.USD.PercentChange24h,
+				Price:     p.Price,
+				Volume24h: p.Volume24h,
+				MarketCap: p.MarketCap,
+				Change24h: p.PercentChange24h,
 				Source:    "coingecko",
 			})
 		}
@@ -137,10 +137,10 @@ func (h *Handler) GetTicker(c *gin.Context) {
 	if p, ok := prices[coinID]; ok {
 		c.JSON(http.StatusOK, gin.H{
 			"symbol":     symbol,
-			"price":      p.USD.Price,
-			"volume_24h": p.USD.Volume24h,
-			"market_cap": p.USD.MarketCap,
-			"change_24h": p.USD.PercentChange24h,
+			"price":      p.Price,
+			"volume_24h": p.Volume24h,
+			"market_cap": p.MarketCap,
+			"change_24h": p.PercentChange24h,
 			"source":     "coingecko",
 		})
 	} else {
@@ -258,8 +258,8 @@ func (h *Handler) GetPolymarketEvents(c *gin.Context) {
 
 // GetPolymarketMarkets returns markets for a specific event.
 func (h *Handler) GetPolymarketMarkets(c *gin.Context) {
-	eventID, err := strconv.ParseInt(c.DefaultQuery("event_id", "0"), 10, 64)
-	if err != nil || eventID == 0 {
+	eventID := c.DefaultQuery("event_id", "")
+	if eventID == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid event_id"})
 		return
 	}

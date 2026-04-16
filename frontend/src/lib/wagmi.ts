@@ -2,7 +2,8 @@ import { mainnet, arbitrum, optimism, polygon, base } from 'wagmi/chains'
 import { getDefaultConfig } from '@rainbow-me/rainbowkit'
 
 // Get WalletConnect project ID from environment
-const walletConnectProjectId = import.meta.env.VITE_WALLET_CONNECT_PROJECT_ID || 'demo'
+// Note: 'demo' is not a valid project ID. Get one from https://cloud.walletconnect.com
+const walletConnectProjectId = import.meta.env.VITE_WALLET_CONNECT_PROJECT_ID || 'your_project_id_here'
 
 // Configure Wagmi with RainbowKit default config
 export const wagmiConfig = getDefaultConfig({

@@ -32,13 +32,12 @@ func NewCoinGeckoService(cacheClient *cache.Cache, logger *slog.Logger) *CoinGec
 }
 
 // CoinGeckoPrice represents a price response from CoinGecko.
+// The API can return either flat values or nested under "usd"
 type CoinGeckoPrice struct {
-	USD struct {
-		Price             float64 `json:"price"`
-		Volume24h         float64 `json:"usd_24h_vol"`
-		MarketCap         float64 `json:"usd_market_cap"`
-		PercentChange24h  float64 `json:"usd_24h_change"`
-	} `json:"usd"`
+	Price            float64 `json:"price"`
+	Volume24h        float64 `json:"usd_24h_vol"`
+	MarketCap        float64 `json:"usd_market_cap"`
+	PercentChange24h float64 `json:"usd_24h_change"`
 }
 
 // GetPrices fetches prices for multiple coin IDs.

@@ -13,15 +13,15 @@ import (
 
 // Poller runs periodic data fetches from multiple sources.
 type Poller struct {
-	coingecko  *CoinGeckoService
+	coingecko   *CoinGeckoService
 	hyperliquid *HyperliquidService
-	polymarket *PolymarketService
-	cache      *cache.Cache
-	hub        *ws.Hub
-	logger     *slog.Logger
-	interval   time.Duration
-	stopCh     chan struct{}
-	wg         sync.WaitGroup
+	polymarket  *PolymarketService
+	cache       *cache.Cache
+	hub         *ws.Hub
+	logger      *slog.Logger
+	interval    time.Duration
+	stopCh      chan struct{}
+	wg          sync.WaitGroup
 }
 
 // NewPoller creates a new market data poller.
@@ -110,10 +110,10 @@ func (p *Poller) fetchCoinGecko(ctx context.Context) {
 			symbol := watchedSymbols[i]
 			tickers[symbol] = map[string]interface{}{
 				"symbol":    symbol,
-				"price":     price.USD.Price,
-				"volume24h": price.USD.Volume24h,
-				"marketCap": price.USD.MarketCap,
-				"change24h": price.USD.PercentChange24h,
+				"price":     price.Price,
+				"volume24h": price.Volume24h,
+				"marketCap": price.MarketCap,
+				"change24h": price.PercentChange24h,
 				"source":    "coingecko",
 			}
 

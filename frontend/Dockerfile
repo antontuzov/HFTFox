@@ -3,16 +3,13 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Install pnpm
-RUN corepack enable && corepack prepare pnpm@latest --activate
-
 # Copy package files
-COPY package.json pnpm-lock.yaml* ./
-RUN pnpm install --frozen-lockfile
+COPY package.json package-lock.json* ./
+RUN npm ci --ignore-scripts
 
 # Copy source and build
 COPY . .
-RUN pnpm build
+RUN npm run build
 
 # Production stage - Nginx
 FROM nginx:alpine
