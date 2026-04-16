@@ -44,13 +44,13 @@ type PolymarketEvent struct {
 
 // PolymarketMarket represents a single market within an event.
 type PolymarketMarket struct {
-	ID            string  `json:"id"`
-	Question      string  `json:"question"`
-	OutcomePrices string  `json:"outcome_prices"`
-	Volume        string  `json:"volume"`
-	Active        bool    `json:"active"`
-	EndDate       string  `json:"end_date"`
-	ClobTokenID   string  `json:"clob_token_id"`
+	ID            string `json:"id"`
+	Question      string `json:"question"`
+	OutcomePrices string `json:"outcome_prices"`
+	Volume        string `json:"volume"`
+	Active        bool   `json:"active"`
+	EndDate       string `json:"end_date"`
+	ClobTokenID   string `json:"clob_token_id"`
 }
 
 // PolymarketBookEntry represents a single order book entry.

@@ -368,11 +368,11 @@ function LandingPage() {
                   </div>
                   <motion.div
                     className={`text-xs px-2 py-1 rounded ${
-                      ticker.change24h >= 0 
+                      (ticker.change24h ?? 0) >= 0 
                         ? 'bg-terminal-green/10 text-terminal-green' 
                         : 'bg-terminal-red/10 text-terminal-red'
                     }`}
-                    animate={ticker.change24h !== 0 ? { scale: [1, 1.05, 1] } : {}}
+                    animate={(ticker.change24h ?? 0) !== 0 ? { scale: [1, 1.05, 1] } : {}}
                     transition={{ duration: 0.5 }}
                   >
                     {formatPercent(ticker.change24h)}

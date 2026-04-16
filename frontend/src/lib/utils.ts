@@ -12,7 +12,10 @@ export function cn(...inputs: ClassValue[]) {
 /**
  * Format a number as currency with locale-specific formatting.
  */
-export function formatCurrency(value: number, decimals: number = 2): string {
+export function formatCurrency(value: number | undefined | null, decimals: number = 2): string {
+  if (value === undefined || value === null || isNaN(value)) {
+    return '$0.00'
+  }
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
@@ -24,7 +27,10 @@ export function formatCurrency(value: number, decimals: number = 2): string {
 /**
  * Format a number with compact notation (e.g., 1.2M, 3.4B).
  */
-export function formatCompact(value: number): string {
+export function formatCompact(value: number | undefined | null): string {
+  if (value === undefined || value === null || isNaN(value)) {
+    return '0'
+  }
   return new Intl.NumberFormat('en-US', {
     notation: 'compact',
     maximumFractionDigits: 2,
@@ -34,7 +40,10 @@ export function formatCompact(value: number): string {
 /**
  * Format a percentage change with sign and color indicator.
  */
-export function formatPercent(value: number): string {
+export function formatPercent(value: number | undefined | null): string {
+  if (value === undefined || value === null || isNaN(value)) {
+    return '0.00%'
+  }
   const sign = value >= 0 ? '+' : ''
   return `${sign}${value.toFixed(2)}%`
 }
