@@ -1,16 +1,45 @@
+import { http, createConfig } from 'wagmi'
 import { mainnet, arbitrum, optimism, polygon, base } from 'wagmi/chains'
-import { getDefaultConfig } from '@rainbow-me/rainbowkit'
+import { injected, walletConnect, metaMask } from '@wagmi/connectors'
 
-// Get WalletConnect project ID from environment
-// Note: 'demo' is not a valid project ID. Get one from https://cloud.walletconnect.com
-const walletConnectProjectId = import.meta.env.VITE_WALLET_CONNECT_PROJECT_ID || 'your_project_id_here'
+// Get API keys from environment variables
+const walletConnectProjectId = import.meta.env.VITE_WALLET_CONNECT_PROJECT_ID
+const alchemyId = import.meta.env.VITE_ALCHEMY_ID
 
-// Configure Wagmi with RainbowKit default config
-export const wagmiConfig = getDefaultConfig({
-  appName: 'HFTFox Terminal',
-  projectId: walletConnectProjectId,
+// Validate required environment variables
+if (!walletConnectProjectId || walletConnectProjectId === 'your_walletconnect_project_id_here') {
+  console.warn('[HFTFox] Missing WalletConnect Project ID. Get one free at https://cloud.walletconnect.com')
+}
+
+if (!alchemyId || alchemyId === 'your_alchemy_api_key_here') {
+  console.warn('[HFTFox] Missing Alchemy API Key. Get one free at https://www.alchemy.com')
+}
+
+// Configure custom RPC endpoints using Alchemy
+// This prevents CORS errors from unreliable public endpoints like eth.merkle.io
+export const wagmiConfig = createConfig({
   chains: [mainnet, arbitrum, optimism, polygon, base],
-  ssr: false,
+  transports: {
+    [mainnet.id]: http(`https://eth-mainnet.g.alchemy.com/v2/${alchemyId || 'demo'}`),
+    [arbitrum.id]: http(`https://arb-mainnet.g.alchemy.com/v2/${alchemyId || 'demo'}`),
+    [optimism.id]: http(`https://opt-mainnet.g.alchemy.com/v2/${alchemyId || 'demo'}`),
+    [polygon.id]: http(`https://polygon-mainnet.g.alchemy.com/v2/${alchemyId || 'demo'}`),
+    [base.id]: http(`https://base-mainnet.g.alchemy.com/v2/${alchemyId || 'demo'}`),
+  },
+  connectors: [
+    injected(),
+    walletConnect({
+      projectId: walletConnectProjectId || 'your_project_id_here',
+      metadata: {
+        name: 'HFTFox Terminal',
+        description: 'Professional crypto trading terminal',
+        url: typeof window !== 'undefined' ? window.location.origin : '',
+        icons: [],
+      },
+      showQrModal: false, // Let RainbowKit handle the modal
+    }),
+    metaMask(),
+  ],
 })
 
 // Supported chains for display
